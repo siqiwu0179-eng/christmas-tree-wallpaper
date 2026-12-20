@@ -1,0 +1,6 @@
+# Both desktop builds insert JS at line boundaries in the shared HTML.
+*.html text eol=lf
+*.cjs text eol=lf
+*.sh text eol=lf
+*.ico binary
+*.zip binary
