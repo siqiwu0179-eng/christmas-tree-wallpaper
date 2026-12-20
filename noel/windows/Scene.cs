@@ -1,6 +1,5 @@
 using Microsoft.Web.WebView2.Core;
 using System.Reflection;
-using System.Text.Json;
 
 namespace Noel;
 
@@ -123,8 +122,8 @@ internal sealed class Scene : IDisposable
             last=screen;
         }
     }
-    internal void Reposition(){
-        if (!Lost) {
+    internal void MaintainOrder(){
+        if (!Lost && !Desktop.BehindIcons(surface,slot)) {
             Desktop.Place(surface,slot,Bounds);
             controller?.NotifyParentWindowPositionChanged();
         }

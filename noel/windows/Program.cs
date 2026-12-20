@@ -96,6 +96,7 @@ internal sealed class Wallpaper : ApplicationContext
                     }
                     finally { loading=false; }
                 }
+                scene.MaintainOrder();
                 UpdatePause();
                 title.Text="星愿壁纸 · "+scene.Name;
                 timer.Interval=scene.Paused||!clicks?240:16;

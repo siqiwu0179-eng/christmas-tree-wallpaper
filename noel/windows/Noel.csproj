@@ -23,6 +23,13 @@
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4402.50" />
     <EmbeddedResource Include="Scene.html" LogicalName="Scene.html" />
   </ItemGroup>
+  <!-- We host the Core controller directly. The optional WPF assembly would
+       otherwise import a second, conflicting WindowsBase reference. -->
+  <Target Name="ExcludeUnusedWpf" BeforeTargets="ResolveAssemblyReferences">
+    <ItemGroup>
+      <Reference Remove="@(Reference)" Condition="'%(Reference.Filename)' == 'Microsoft.Web.WebView2.Wpf'" />
+    </ItemGroup>
+  </Target>
   <Target Name="PrepareScene" BeforeTargets="PrepareForBuild">
     <Exec Command="node prepare.cjs" WorkingDirectory="$(MSBuildProjectDirectory)" />
   </Target>

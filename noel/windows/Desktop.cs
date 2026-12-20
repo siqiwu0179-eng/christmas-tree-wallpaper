@@ -79,6 +79,8 @@ internal static class Desktop
         if (!ScreenToClient(slot.Parent,ref p)) return false;
         return SetWindowPos(h,slot.Raised ? slot.DefView : 0,p.X,p.Y,rect.Width,rect.Height,0x0010|0x0040);
     }
+    internal static bool BehindIcons(nint h, Slot slot) =>
+        !slot.Raised || GetWindow(h,3)==slot.DefView;
     internal static bool Owned(nint h)
     {
         if (h==0 || !IsWindow(h)) return false;
@@ -113,6 +115,7 @@ internal static class Desktop
         }
         catch (COMException) { }
         catch (ArgumentException) { }
+        catch (InvalidCastException) { }
         return true;
     }
     internal static bool Down(int key) => GetAsyncKeyState(key)<0;

@@ -2,7 +2,18 @@
 
 一棵在极光下缓缓旋转的圣诞树。点击中央图案，21 万个光点会散开，依次聚成雪花、驯鹿、爱心，再回到圣诞树。每次切换都会带来一句新的祝福。
 
-[下载 Mac 动态壁纸](https://github.com/siqiwu0179-eng/christmas-tree-wallpaper/releases/download/v1.0.0/Noel-macOS-arm64.zip) · [下载独立 HTML](https://github.com/siqiwu0179-eng/christmas-tree-wallpaper/releases/download/v1.0.0/Noel.html) · [发布说明](https://github.com/siqiwu0179-eng/christmas-tree-wallpaper/releases/tag/v1.0.0)
+[下载 Windows x64 版](https://github.com/siqiwu0179-eng/christmas-tree-wallpaper/releases/download/v1.1.0/Noel-Windows-x64.exe) · [下载 Mac 动态壁纸](https://github.com/siqiwu0179-eng/christmas-tree-wallpaper/releases/download/v1.0.0/Noel-macOS-arm64.zip) · [下载独立 HTML](https://github.com/siqiwu0179-eng/christmas-tree-wallpaper/releases/download/v1.0.0/Noel.html) · [发布说明](https://github.com/siqiwu0179-eng/christmas-tree-wallpaper/releases/tag/v1.1.0)
+
+## Windows 动态壁纸
+
+下载 **Noel-Windows-x64.exe** 并双击运行。也可下载 [ZIP 压缩包](https://github.com/siqiwu0179-eng/christmas-tree-wallpaper/releases/download/v1.1.0/Noel-Windows-x64.zip)，解压后运行其中的同一个 EXE。无需管理员权限或另装 .NET。首次运行时会在当前用户目录自动解包运行库并缓存 WebView2 数据。
+
+- 面向 Windows 10 / 11 x64 主显示器，需要支持 WebGL 2 的显卡驱动及 [Microsoft Edge WebView2 运行时](https://developer.microsoft.com/microsoft-edge/webview2/)。如果系统缺少此组件，须先安装微软的 Evergreen Runtime。
+- 鼠标划过桌面会留下星光。单击中央图案切换形态，拖动不触发。按住 **Alt** 可以临时跳过壁纸交互。
+- 左键单击任务栏通知区域的圣诞树图标切换图案。右键菜单可重播、暂停、关闭交互、隐藏代码或退出。如未看到图标，请展开隐藏的托盘图标。
+- 应用退出后恢复原桌面，不修改系统墙纸设置，不添加开机启动项。EXE 没有代码签名，Windows 可能提示未知发布者。
+
+桌面挂载依赖资源管理器的窗口结构。不同系统更新、多屏排列和缩放比例可能影响显示和鼠标定位。
 
 ## Mac 动态壁纸
 
@@ -30,6 +41,18 @@
 ## 从源码构建
 
 网页源码、WebGL 着色器和图片数据都在 [星愿圣诞树.html](./星愿圣诞树.html) 中。可直接编辑其中的 JavaScript。Mac 端用 [Swift、AppKit 和 WKWebView](noel/mac/main.swift) 加载该页面。
+
+### Windows x64
+
+在 Windows 上准备 .NET 10 SDK 和 Node.js，在仓库根目录运行以下命令。
+
+```powershell
+dotnet publish noel/windows/Noel.csproj -c Release -r win-x64 --self-contained true -o publish
+```
+
+发布目录中的 `Noel-Windows-x64.exe` 可单独使用。[Windows 源码](noel/windows) 与 Mac 版共用网页场景及交互逻辑。[自动测试](.github/workflows/windows.yml) 在独立窗口中运行 EXE，检查 WebGL 渲染、四种形态循环、拖尾、暂停恢复、代码显示与重播。测试不修改构建机的桌面。
+
+### macOS
 
 在 Apple 芯片 Mac 上准备 Node.js 和 Xcode 命令行工具。从仓库根目录运行以下命令，无需安装 npm 依赖。
 

@@ -1,5 +1,4 @@
 using System.Drawing.Imaging;
-using System.Text.Json;
 using Microsoft.Web.WebView2.Core;
 
 namespace Noel;
@@ -21,6 +20,25 @@ internal static class Verify
                 var env=await Program.EnvironmentFor("Test",true);
                 Note("WebView2 "+env.BrowserVersionString);
                 var rect=shell.RectangleToScreen(shell.ClientRectangle);
+                // Exercise the layered child path separately from the ordinary host.
+                using var iconLayer=new Panel{Size=new Size(2,2)};
+                shell.Controls.Add(iconLayer);
+                var layered=new Desktop.Slot(shell.Handle,iconLayer.Handle,shell.Handle,true);
+                var surface=Desktop.Create(layered,rect);
+                try {
+                    Require(Desktop.Owned(surface)&&Desktop.GetParent(surface)==shell.Handle,"layered parent");
+                    Require(Desktop.BehindIcons(surface,layered),"icon z-order");
+                    Note("PASS: layered window beneath simulated icon layer");
+                } finally { Desktop.DestroyWindow(surface); }
+                if (Environment.GetEnvironmentVariable("GITHUB_ACTIONS")=="true") {
+                    var desktop=Desktop.Locate();
+                    if (desktop.Parent==0) Note("No interactive Explorer desktop in runner session");
+                    else {
+                        var child=Desktop.Create(desktop,Screen.PrimaryScreen!.Bounds);
+                        try { Note($"Explorer test: raised={desktop.Raised} attached={Desktop.GetParent(child)==desktop.Parent} order={Desktop.BehindIcons(child,desktop)}"); }
+                        finally { Desktop.DestroyWindow(child); }
+                    }
+                }
                 var slot=new Desktop.Slot(shell.Handle,shell.Handle,shell.Handle,false);
                 using var scene=new Scene(slot,rect);
                 await scene.Start(env);
