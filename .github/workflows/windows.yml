@@ -1,0 +1,42 @@
+name: Windows portable
+on:
+  workflow_dispatch:
+  push:
+    branches: ['codex/windows-wallpaper']
+    paths: ['noel/windows/**', '.github/workflows/windows.yml']
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: windows-2025
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Publish self-contained EXE
+        run: |
+          dotnet publish noel/windows/Noel.csproj -c Release -r win-x64 --self-contained true -o publish
+          if ($LASTEXITCODE -ne 0) { throw 'Publish failed' }
+          New-Item -Type Directory portable
+          Copy-Item publish/Noel-Windows-x64.exe portable/
+          Get-FileHash portable/*.exe
+          Compress-Archive -Path portable/*.exe -DestinationPath portable/Noel-Windows-x64.zip
+      - name: Verify the single file in a standalone window
+        shell: pwsh
+        working-directory: portable
+        run: |
+          $exe = (Resolve-Path ./Noel-Windows-x64.exe).Path
+          $p = Start-Process -FilePath $exe -ArgumentList '--self-test' -WorkingDirectory (Get-Location).Path -PassThru
+          if (!$p.WaitForExit(200000)) { $p.Kill(); throw 'Timed out' }
+          Get-Content ./checks/test.txt
+          if ($p.ExitCode -ne 0) { throw 'Rendering test failed' }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: noel-win-x64
+          path: portable/
+          retention-days: 3
